@@ -37,5 +37,7 @@ static Error Insert_File_Alias(sqlite3 **db, char*username, char* file_name, int
 static Error Remove_File_Alias(sqlite3 **db, char *username, char *file_name);
 static Error Get_File_Aliases(sqlite3 **db, char *username, AliasList* aliases);
 static void Free_Blob(DataBlob *blob);
+static void Free_Alias(Alias *alias);
+static void Free_AliasList(AliasList *alias_list);
 
 #endif // DB_Management_H

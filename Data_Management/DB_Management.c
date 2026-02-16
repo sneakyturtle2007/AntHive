@@ -8,22 +8,23 @@ Error Start_DB(sqlite3 **db){
   int status = sqlite3_open("Database.db", db);
   if(status != SQLITE_OK){
     return (Error) {"Failed to open Database.db.\n", DATABASE_ERROR};
+  }else{
+    return (Error) {"\n", GREAT_SUCCESS};
   }
-  return (Error) {"\n", GREAT_SUCCESS};
 }
 
 Error Insert_Storage_Blob(sqlite3 **db, DataBlob *blob){ 
   char sql[64 + blob->size + strlen(blob->username)];
   int status = snprintf(sql, sizeof(sql), "INSERT INTO SharedStorage VALUES ('%s', '%s', %d, %d);", blob->username, blob->blob, blob->size, blob->host_file_index);
   char* errmsg;
-  printf("%s\n", blob->blob);
   status = sqlite3_exec(*db, sql, NULL, NULL, &errmsg);
   if(status != SQLITE_OK){
     printf("ERROR CODE: %s\n", errmsg);
     sqlite3_free(errmsg);
     return (Error) {"Failed to insert data blob into shared storage.\n", DATABASE_ERROR};
+  }else{
+    return (Error) {"", GREAT_SUCCESS};
   }
-  return (Error) {"", GREAT_SUCCESS};
 }
 Error Remove_Storage_Blob(sqlite3 **db, char *username){
   char sql[64 + strlen(username)];
@@ -34,8 +35,9 @@ Error Remove_Storage_Blob(sqlite3 **db, char *username){
     printf("ERROR CODE: %s\n", errmsg);
     sqlite3_free(errmsg);
     return (Error) {"Failed to remove storage blob.\n", DATABASE_ERROR};
+  }else{
+    return (Error) {"", GREAT_SUCCESS};
   }
-  return (Error) {"", GREAT_SUCCESS};
 }
 
 Error Get_Storage_Blob(sqlite3 **db, DataBlob* blob, char* username){
@@ -48,8 +50,9 @@ Error Get_Storage_Blob(sqlite3 **db, DataBlob* blob, char* username){
     printf("ERROR CODE: %s\n", errmsg);
     sqlite3_free(errmsg);
     return (Error) {"Failed to get storage blob.\n", DATABASE_ERROR};
+  }else{
+    return (Error) {"", GREAT_SUCCESS};
   }
-  return (Error) {"", GREAT_SUCCESS};
 }
 
 Error Insert_File_Alias(sqlite3 **db, char* username, char* file_name, int file_size, char* aphid_path){
@@ -63,8 +66,9 @@ Error Insert_File_Alias(sqlite3 **db, char* username, char* file_name, int file_
     printf("ERROR CODE: %s\n", err_msg);
     sqlite3_free(err_msg);
     return (Error) {"Failed to insert file alias into alias storage.\n", DATABASE_ERROR};
+  }else{
+    return (Error) {"", GREAT_SUCCESS};
   }
-  return (Error) {"", GREAT_SUCCESS};
 }
 
 Error Remove_File_Alias(sqlite3 **db, char *username, char* file_name){
@@ -76,8 +80,9 @@ Error Remove_File_Alias(sqlite3 **db, char *username, char* file_name){
     printf("ERROR CODE: %s\n", errmsg);
     sqlite3_free(errmsg);
     return (Error) {"Failed to remove file alias.\n", DATABASE_ERROR};
+  } else{
+    return (Error) {"", GREAT_SUCCESS};
   }
-  return (Error) {"", GREAT_SUCCESS};
 }
 
 Error Get_File_Aliases(sqlite3 **db, char *username, AliasList* aliases){
@@ -94,8 +99,9 @@ Error Get_File_Aliases(sqlite3 **db, char *username, AliasList* aliases){
     printf("ERROR CODE: %s\n", errmsg);
     sqlite3_free(errmsg);
     return (Error) {"Failed to retrieve file alias.\n", DATABASE_ERROR};
+  }else{
+    return (Error) {"", GREAT_SUCCESS};
   }
-  return (Error) {"", GREAT_SUCCESS};
 }
 
 int Process_File_Alias(void *data, int num_cols, char **col_values, char **col_names){
@@ -105,9 +111,9 @@ int Process_File_Alias(void *data, int num_cols, char **col_values, char **col_n
     return 1;
   }
   int curr_count = 0;
-  if(aliases->count > 0 ){
-    curr_count = aliases->count + 1;
-  }
+  
+  curr_count = aliases->count + 1;
+  
   if(curr_count > aliases->capacity){
     if(aliases->capacity == 0){
       aliases->capacity = 2;
@@ -119,25 +125,24 @@ int Process_File_Alias(void *data, int num_cols, char **col_values, char **col_n
       return 1;
     }
   }
-  printf("username: %s \nfile name: %s\nfile size: %ld\naphid path: %s\n", col_values[0], col_values[1], strtol(col_values[2], NULL, 10), col_values[3]);
   // +1 to the length of each variable to account for null termination.
   int username_len = strlen(col_values[0]) +1;
   int file_name_len = strlen(col_values[1]) +1;
   int aphid_path_len = strlen(col_values[3]) +1;
   
-  aliases->aliases[curr_count] = (Alias){ .username = calloc(username_len, sizeof(char)), .name = calloc(file_name_len, sizeof(char)), .file_size = strtol(col_values[2], NULL, 10), .aphid_path = calloc(aphid_path_len, sizeof(char))};
-  int status = snprintf(aliases->aliases[curr_count].username, username_len, "%s", col_values[0]);
+  aliases->aliases[aliases->count] = (Alias){ .username = calloc(username_len, sizeof(char)), .name = calloc(file_name_len, sizeof(char)), .file_size = strtol(col_values[2], NULL, 10), .aphid_path = calloc(aphid_path_len, sizeof(char))};
+  int status = snprintf(aliases->aliases[aliases->count].username, username_len, "%s", col_values[0]);
   // -1 to account for null termination
   if(status != username_len -1){
-    printf("Failed to copy file alias identifying username from database to copy of file alias.\n Copied string & status number: %s, %d\n", aliases->aliases[curr_count].username, status);
+    printf("Failed to copy file alias identifying username from database to copy of file alias.\n Copied string & status number: %s, %d\n", aliases->aliases[aliases->count].username, status);
     return 1;
   }
-  status = snprintf(aliases->aliases[curr_count].name, file_name_len, "%s", col_values[1]);
+  status = snprintf(aliases->aliases[aliases->count].name, file_name_len, "%s", col_values[1]);
   if(status != file_name_len -1){
     printf("Failed to copy file alias name from database to copy of file alias.\n");
     return 1;
   }
-  status = snprintf(aliases->aliases[curr_count].aphid_path, aphid_path_len, "%s", col_values[3]);
+  status = snprintf(aliases->aliases[aliases->count].aphid_path, aphid_path_len, "%s", col_values[3]);
   if(status != aphid_path_len -1){
     printf("Failed to copy over file aliase aphid path from database to copy of file aliase.\n");
     return 1;
@@ -170,4 +175,15 @@ int Process_Storage_Blob(void *data, int num_cols, char **col_values, char **col
 void Free_Blob(DataBlob *blob){
   free(blob->username);
   free(blob->blob);
+}
+void Free_Alias(Alias *alias){
+  free(alias->username);
+  free(alias->name);
+  free(alias->aphid_path);
+}
+void Free_AliasList(AliasList *alias_list){
+  for(int i = 0; i < alias_list->count; i++){
+    Free_Alias(&alias_list->aliases[i]);
+  }
+  free(alias_list->aliases);
 }

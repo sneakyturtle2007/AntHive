@@ -34,7 +34,6 @@ int main(){
   }else{
     printf("GREAT_SUCCESS removing storage blob!\n");
   }
-  printf("Username: %s\nData Blob: %s\n", test1.username, test1.blob);
   status = Insert_File_Alias(&db, "luis", "test.c", 1232, "testionsah");
   if(status.type != GREAT_SUCCESS){
     printf("%s", status.message);
@@ -51,15 +50,14 @@ int main(){
   }else{
     printf("GREAT_SUCCESS getting file aliases assigned to username 'luis'\n");
   }
-  printf("Username: %s\nFile name: %s\n", a1.aliases[0].username, a1.aliases[0].name);
   status = Remove_File_Alias(&db, "luis", "test.c");
   if(status.type != GREAT_SUCCESS){
     printf("%s", status.message);
   }else{
     printf("GREAT_SUCCESS removing file alias.\n");
   }
-  
- 
+  //Free_Alias(&a1.aliases[0]); 
+  Free_AliasList(&a1);
   Free_Blob(&test1);
   sqlite3_close(db);
   return status.type;
